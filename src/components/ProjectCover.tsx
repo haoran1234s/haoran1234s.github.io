@@ -150,8 +150,7 @@ export function ProjectCover({ project }: { project: Project }) {
         className={project.gallery?.length ? 'cover cover--studio' : 'cover'}
         src={project.cover}
         alt={project.title}
-        loading="lazy"
-        decoding="async"
+        loading="eager"
       />
     )
   }

@@ -6,8 +6,8 @@
 
 export type Lang = 'zh' | 'en'
 
-/** 站点内容轨道：default 为原前端简历，ai3d 为 AI+Blender 写实 3D 专属简历 */
-export type Track = 'default' | 'ai3d'
+/** 站点内容轨道：default 为原前端简历，ai3d 为 AI+Blender 写实 3D 专属简历，freelance 为独立全栈接单展示页 */
+export type Track = 'default' | 'ai3d' | 'freelance'
 
 export interface ProjectMediaItem {
   src: string
@@ -17,6 +17,101 @@ export interface ProjectMediaItem {
 export interface ProjectSpec {
   label: string
   value: string
+}
+
+export interface ProjectCategory {
+  id: string
+  label: string
+}
+
+export interface HeroMetric {
+  value: string
+  label: string
+}
+
+export interface ServiceItem {
+  id: string
+  index: string
+  title: string
+  tagline: string
+  cycle: string
+  description: string
+  deliverables: string[]
+  stack: string[]
+  presetScopeId: string
+}
+
+export interface ServicesSection {
+  label: string
+  title: string
+  intro: string
+  ctaLabel: string
+  items: ServiceItem[]
+}
+
+export interface CooperationStep {
+  step: string
+  title: string
+  duration: string
+  summary: string
+  output: string
+}
+
+export interface EstimatorOption {
+  id: string
+  label: string
+  summary: string
+  baseDays: [number, number]
+  stack: string[]
+}
+
+export interface EstimatorAddon {
+  id: string
+  label: string
+  extraDays: [number, number]
+  stack?: string[]
+}
+
+export interface EstimatorPace {
+  id: string
+  label: string
+  multiplier: number
+  note: string
+}
+
+export interface CooperationGuarantee {
+  index: string
+  title: string
+  detail: string
+}
+
+export interface CooperationSection {
+  label: string
+  title: string
+  intro: string
+  steps: CooperationStep[]
+  estimator: {
+    eyebrow: string
+    title: string
+    subtitle: string
+    typeLabel: string
+    addonsLabel: string
+    paceLabel: string
+    resultCycleLabel: string
+    resultStackLabel: string
+    daysUnit: string
+    briefTitle: string
+    briefHint: string
+    copyBrief: string
+    copiedBrief: string
+    copyWechat: string
+    copiedWechat: string
+    types: EstimatorOption[]
+    addons: EstimatorAddon[]
+    paces: EstimatorPace[]
+  }
+  guaranteesTitle: string
+  guarantees: CooperationGuarantee[]
 }
 
 export interface PipelineStep {
@@ -106,10 +201,16 @@ export interface Project {
   cover?: string
   /** 可选多视图切换（如 Cycles 写实成图 / 白模布线拆解） */
   gallery?: ProjectMediaItem[]
-  /** 可选 3D 工程交付参数 */
+  /** 可选工程/商业交付参数 */
   specs?: ProjectSpec[]
   /** 可选 Blender glTF 3D 模型路径，用于交互式 360° 旋转检视弹框 */
   modelUrl?: string
+  /** 可选业务分类 ID（用于接单页作品筛选） */
+  category?: string
+  /** 可选卡片角标（如「脱敏商业案例 · 3周交付」） */
+  badge?: string
+  /** 可选弹窗联动估价器的预设类型 ID */
+  presetScopeId?: string
 }
 
 export interface LabItem {
@@ -174,6 +275,14 @@ export interface Content {
     intro: string
     primaryCta: string
     secondaryCta: string
+    /** 可选：指定副按钮跳转到指定锚点而非打印简历 */
+    secondaryHref?: string
+    /** 可选：首屏向下滚动链接目标，默认 #about */
+    scrollTarget?: string
+    /** 可选：首屏右下角标语 */
+    metaRight?: string
+    /** 可选：首屏信任背书指标条 */
+    metrics?: HeroMetric[]
   }
   marquee: { top: string[]; bottom: string[] }
   about: {
@@ -183,6 +292,8 @@ export interface Content {
     stats: Stat[]
     facts: Fact[]
   }
+  /** 接单轨道使用的服务能力矩阵 */
+  services?: ServicesSection
   skills: {
     label: string
     title: string
@@ -198,6 +309,10 @@ export interface Content {
     label: string
     title: string
     intro: string
+    /** 可选：项目分类筛选列表 */
+    categories?: ProjectCategory[]
+    /** 可选：弹窗底部「咨询同款方案」按钮文案 */
+    consultCta?: string
     items: Project[]
     more: { title: string; text: string; cta: string; href: string }
   }
@@ -210,11 +325,15 @@ export interface Content {
   }
   /** 3D 专属轨道使用的交付规范与脚本展示区 */
   pipeline?: PipelineSection
+  /** 接单轨道使用的交付流程与互动需求评估器 */
+  cooperation?: CooperationSection
   contact: {
     label: string
     titleLines: string[]
     intro: string
     cta: string
+    /** 可选：圆形主按钮点击行为，默认 mailto，设为 copy-phone 则直接复制微信/电话 */
+    ctaAction?: 'mailto' | 'copy-phone'
     availability: string
     labels: { email: string; phone: string; social: string; status: string }
   }

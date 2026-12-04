@@ -287,6 +287,19 @@
   color: var(--bg);
 }
 
+.modal__link--accent {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.modal__link--accent:hover {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--bg);
+}
+
 .modal__next {
   position: relative;
   display: grid;

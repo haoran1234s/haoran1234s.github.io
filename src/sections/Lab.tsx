@@ -16,7 +16,7 @@ interface Demo {
   cursor?: LabCursor
 }
 
-export function Lab() {
+export function Lab({ sectionIndex = '05' }: { sectionIndex?: string }) {
   const { content } = useApp()
   const { lab, ui } = content
   const root = useRef<HTMLElement>(null)
@@ -36,7 +36,7 @@ export function Lab() {
   return (
     <section id="lab" className="section lab" ref={root}>
       <div className="container">
-        <SectionHeading index="05" label={lab.label} title={lab.title} intro={lab.intro} />
+        <SectionHeading index={sectionIndex} label={lab.label} title={lab.title} intro={lab.intro} />
         <div className="lab__grid">
           {lab.items.map((item, index) => (
             <LabCard key={item.id} item={item} index={index} cursor={demos[item.id].cursor}>

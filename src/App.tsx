@@ -11,12 +11,14 @@ import { ScrollTrigger } from './lib/gsap'
 import { destroySmoothScroll, initSmoothScroll } from './lib/scroll'
 import { About } from './sections/About'
 import { Contact } from './sections/Contact'
+import { Cooperation } from './sections/Cooperation'
 import { Experience } from './sections/Experience'
 import { Hero } from './sections/Hero'
 import { Lab } from './sections/Lab'
 import { Marquee } from './sections/Marquee'
 import { Pipeline } from './sections/Pipeline'
 import { Projects } from './sections/Projects'
+import { Services } from './sections/Services'
 import { Skills } from './sections/Skills'
 
 export function App() {
@@ -74,6 +76,15 @@ export function App() {
             <Experience key={`experience-${track}-${lang}`} sectionIndex="04" />
             {content.pipeline && <Pipeline key={`pipeline-${track}-${lang}`} />}
           </>
+        ) : track === 'freelance' ? (
+          <>
+            <Marquee key={`marquee-${track}-${lang}`} />
+            <Services key={`services-${track}-${lang}`} sectionIndex="01" />
+            <Projects key={`projects-${track}-${lang}`} sectionIndex="02" />
+            <Lab key={`lab-${track}-${lang}`} sectionIndex="03" />
+            <Cooperation key={`cooperation-${track}-${lang}`} sectionIndex="04" />
+            <Skills key={`skills-${track}-${lang}`} sectionIndex="05" />
+          </>
         ) : (
           <>
             <Marquee key={`marquee-${lang}`} />
@@ -84,7 +95,7 @@ export function App() {
             <Lab key={`lab-${lang}`} />
           </>
         )}
-        <Contact key={`contact-${track}-${lang}`} />
+        <Contact key={`contact-${track}-${lang}`} sectionIndex="06" />
       </main>
       <Footer />
       <PrintResume />

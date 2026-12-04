@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { flushSync } from 'react-dom'
 import { ai3dContent } from '../data/ai3dContent'
 import { content as contentByLang, type Lang, type Track } from '../data/content'
+import { freelanceContent } from '../data/freelanceContent'
 import { ScrollTrigger } from '../lib/gsap'
 import { prefersReducedMotion } from '../lib/motion'
 import { jumpTo } from '../lib/scroll'
@@ -10,14 +11,22 @@ import { AppContext, type Theme } from './app-context'
 const THEME_KEY = 'mp-theme'
 const LANG_KEY = 'mp-lang'
 const AI3D_PARAM_VALUES = new Set(['ai3d', '3d', 'blender'])
+const FREELANCE_PARAM_VALUES = new Set(['work', 'freelance', 'hire', 'studio', 'fullstack', 'dev', 'client', 'biz'])
 
-/** 从 URL 查询参数解析当前内容轨道，未传或未知参数时默认返回原版简历 */
+/** 从 URL 查询参数解析当前内容轨道：支持键值参数（?mode=work / ?track=freelance）及极简无值后缀（?work / ?hire） */
 function resolveTrack(): Track {
   try {
     const params = new URLSearchParams(window.location.search)
     for (const key of ['track', 'mode', 'v']) {
       const value = params.get(key)?.trim().toLowerCase()
-      if (value && AI3D_PARAM_VALUES.has(value)) return 'ai3d'
+      if (!value) continue
+      if (AI3D_PARAM_VALUES.has(value)) return 'ai3d'
+      if (FREELANCE_PARAM_VALUES.has(value)) return 'freelance'
+    }
+    for (const rawKey of params.keys()) {
+      const key = rawKey.trim().toLowerCase()
+      if (AI3D_PARAM_VALUES.has(key)) return 'ai3d'
+      if (FREELANCE_PARAM_VALUES.has(key)) return 'freelance'
     }
   } catch {
     // 忽略异常查询参数，回退默认简历
@@ -104,7 +113,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const [ready, setReady] = useState(false)
   const [activeModelId, setActiveModelId] = useState<string | null>(null)
-  const content = (track === 'ai3d' ? ai3dContent : contentByLang)[lang]
+  const [selectedScopeId, setSelectedScopeId] = useState<string | null>(null)
+  const contentMap = track === 'ai3d' ? ai3dContent : track === 'freelance' ? freelanceContent : contentByLang
+  const content = contentMap[lang]
 
   useEffect(() => {
     document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
@@ -169,6 +180,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const closeModelViewer = useCallback(() => setActiveModelId(null), [])
 
+  const selectScopePreset = useCallback((scopeId: string) => {
+    setSelectedScopeId(scopeId)
+  }, [])
+
   const value = useMemo(
     () => ({
       lang,
@@ -177,13 +192,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
       content,
       ready,
       activeModelId,
+      selectedScopeId,
       markReady,
       toggleLang,
       toggleTheme,
       openModelViewer,
       closeModelViewer,
+      selectScopePreset,
     }),
-    [lang, track, theme, content, ready, activeModelId, markReady, toggleLang, toggleTheme, openModelViewer, closeModelViewer],
+    [
+      lang,
+      track,
+      theme,
+      content,
+      ready,
+      activeModelId,
+      selectedScopeId,
+      markReady,
+      toggleLang,
+      toggleTheme,
+      openModelViewer,
+      closeModelViewer,
+      selectScopePreset,
+    ],
   )
 
   return <AppContext value={value}>{children}</AppContext>

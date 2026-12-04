@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../context/app-context'
-import { ArrowDown, ArrowRight, Cube3D, Download } from '../components/Icons'
+import { ArrowDown, ArrowRight, ArrowUpRight, Cube3D, Download } from '../components/Icons'
 import { LocalTime } from '../components/LocalTime'
 import { MagneticButton } from '../components/MagneticButton'
 import { RoleCycler } from '../components/ScrambleText'
@@ -110,6 +110,7 @@ function HeroContent({ active }: { active: boolean }) {
   const { content, lang, ready, openModelViewer } = useApp()
   const { hero, profile, projects, ui } = content
   const has3dModels = projects.items.some((item) => Boolean(item.modelUrl))
+  const scrollTarget = hero.scrollTarget ?? '#about'
   const root = useRef<HTMLDivElement>(null)
 
   useGSAP(
@@ -125,6 +126,7 @@ function HeroContent({ active }: { active: boolean }) {
         .from('.hero__eyebrow', { y: 24, autoAlpha: 0, duration: 1.1 }, 0.25)
         .from('.hero__role', { y: 24, autoAlpha: 0, duration: 1.1 }, 0.55)
         .from('.hero__intro, .hero__cta > *', { y: 32, autoAlpha: 0, stagger: 0.08, duration: 1.2 }, 0.65)
+        .from('.hero__metric', { y: 20, autoAlpha: 0, stagger: 0.05, duration: 1 }, 0.78)
         .from('.hero__meta > *', { y: 18, autoAlpha: 0, stagger: 0.06, duration: 1 }, 0.85)
         .from('.hero__meta', { '--meta-line': 0, duration: 1.6, ease: 'expo.inOut' }, 0.6)
       if (ready) tl.play(0)
@@ -194,29 +196,54 @@ function HeroContent({ active }: { active: boolean }) {
                 {hero.primaryCta}
               </MagneticButton>
             )}
-            <MagneticButton variant="ghost" icon={<Download />} onClick={() => window.print()} ariaLabel={ui.downloadResume}>
-              {hero.secondaryCta}
-            </MagneticButton>
+            {hero.secondaryHref ? (
+              <MagneticButton
+                variant="ghost"
+                href={hero.secondaryHref}
+                icon={<ArrowUpRight />}
+                onClick={(event) => {
+                  event.preventDefault()
+                  scrollToTarget(hero.secondaryHref!)
+                }}
+              >
+                {hero.secondaryCta}
+              </MagneticButton>
+            ) : (
+              <MagneticButton variant="ghost" icon={<Download />} onClick={() => window.print()} ariaLabel={ui.downloadResume}>
+                {hero.secondaryCta}
+              </MagneticButton>
+            )}
           </div>
         </div>
+
+        {hero.metrics && hero.metrics.length > 0 && (
+          <ul className="hero__metrics">
+            {hero.metrics.map((metric) => (
+              <li className="hero__metric" key={metric.label}>
+                <strong>{metric.value}</strong>
+                <span>{metric.label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <div className="hero__meta">
           <span>
             {profile.location} · <LocalTime timeZone={profile.timezone} />
           </span>
           <a
-            href="#about"
+            href={scrollTarget}
             className="hero__scroll"
             onClick={(event) => {
               event.preventDefault()
-              scrollToTarget('#about')
+              scrollToTarget(scrollTarget)
             }}
           >
             <span className="hero__scroll-line" />
             {ui.scrollHint}
             <ArrowDown width={14} height={14} />
           </a>
-          <span className="hero__meta-right">© {YEAR} Portfolio</span>
+          <span className="hero__meta-right">{hero.metaRight ?? `© ${YEAR} Portfolio`}</span>
         </div>
       </div>
     </div>

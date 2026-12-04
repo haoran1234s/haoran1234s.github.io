@@ -29,12 +29,12 @@ async function copyText(text: string) {
   }
 }
 
-export function Contact() {
+export function Contact({ sectionIndex = '06' }: { sectionIndex?: string }) {
   const { content, lang } = useApp()
   const { contact, profile, ui } = content
   const root = useRef<HTMLElement>(null)
   const ringId = `ring-${useId().replace(/[^\w-]/g, '')}`
-  const [copied, setCopied] = useState(false)
+  const [toastText, setToastText] = useState<string | null>(null)
   useReveal(root)
 
   useGSAP(
@@ -63,13 +63,13 @@ export function Contact() {
   )
 
   useEffect(() => {
-    if (!copied) return
-    const timer = window.setTimeout(() => setCopied(false), 2400)
+    if (!toastText) return
+    const timer = window.setTimeout(() => setToastText(null), 2400)
     return () => window.clearTimeout(timer)
-  }, [copied])
+  }, [toastText])
 
-  const onCopy = async (value: string) => {
-    if (await copyText(value)) setCopied(true)
+  const onCopy = async (value: string, customToast?: string) => {
+    if (await copyText(value)) setToastText(customToast ?? ui.copied)
   }
 
   return (
@@ -77,7 +77,7 @@ export function Contact() {
       <div className="contact__glow" aria-hidden="true" />
       <div className="container">
         <p className="section-label" data-reveal>
-          <span className="section-label__index">06</span>
+          <span className="section-label__index">{sectionIndex}</span>
           {contact.label}
         </p>
 
@@ -94,9 +94,24 @@ export function Contact() {
                 </textPath>
               </text>
             </svg>
-            <MagneticButton variant="round" href={`mailto:${profile.email}`} icon={<ArrowUpRight />}>
-              {contact.cta}
-            </MagneticButton>
+            {contact.ctaAction === 'copy-phone' && profile.phone ? (
+              <MagneticButton
+                variant="round"
+                icon={<Copy />}
+                onClick={() =>
+                  onCopy(
+                    profile.phone!,
+                    lang === 'zh' ? `微信号 / 电话已复制：${profile.phone} ✓` : `Copied WeChat / Phone: ${profile.phone} ✓`,
+                  )
+                }
+              >
+                {contact.cta}
+              </MagneticButton>
+            ) : (
+              <MagneticButton variant="round" href={`mailto:${profile.email}`} icon={<ArrowUpRight />}>
+                {contact.cta}
+              </MagneticButton>
+            )}
           </div>
         </div>
 
@@ -163,8 +178,8 @@ export function Contact() {
       </div>
 
       {createPortal(
-        <div className={cls('toast', copied && 'is-visible')} role="status">
-          {copied ? ui.copied : ''}
+        <div className={cls('toast', Boolean(toastText) && 'is-visible')} role="status">
+          {toastText ?? ''}
         </div>,
         document.body,
       )}

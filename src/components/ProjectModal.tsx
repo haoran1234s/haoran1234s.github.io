@@ -21,12 +21,23 @@ interface ProjectModalProps {
   flipState: FlipState | null
   getCardMedia: (id: string) => HTMLElement | null
   onNext: () => void
+  onConsult?: (presetScopeId?: string) => void
   onClosed: (id: string) => void
 }
 
-export function ProjectModal({ project, index, total, nextTitle, flipState, getCardMedia, onNext, onClosed }: ProjectModalProps) {
+export function ProjectModal({
+  project,
+  index,
+  total,
+  nextTitle,
+  flipState,
+  getCardMedia,
+  onNext,
+  onConsult,
+  onClosed,
+}: ProjectModalProps) {
   const { activeModelId, content, lang, openModelViewer } = useApp()
-  const { ui } = content
+  const { ui, projects } = content
   const root = useRef<HTMLDivElement>(null)
   const closing = useRef(false)
   const shownId = useRef<string | null>(null)
@@ -224,7 +235,7 @@ export function ProjectModal({ project, index, total, nextTitle, flipState, getC
               ))}
             </ol>
           </div>
-          {project.links.length > 0 && (
+          {(project.links.length > 0 || (onConsult && projects.consultCta)) && (
             <div className="modal__links">
               {project.links.map((link) => (
                 <a key={link.label} className="modal__link has-roll" href={link.href} target="_blank" rel="noreferrer">
@@ -235,6 +246,22 @@ export function ProjectModal({ project, index, total, nextTitle, flipState, getC
                   <ArrowUpRight width={16} height={16} />
                 </a>
               ))}
+              {onConsult && projects.consultCta && (
+                <button
+                  type="button"
+                  className="modal__link modal__link--accent has-roll"
+                  onClick={() => {
+                    onConsult(project.presetScopeId)
+                    close()
+                  }}
+                >
+                  <span className="roll">
+                    <span>{projects.consultCta}</span>
+                    <span aria-hidden="true">{projects.consultCta}</span>
+                  </span>
+                  <ArrowUpRight width={16} height={16} />
+                </button>
+              )}
             </div>
           )}
           <button type="button" className="modal__next" onClick={onNext} data-cursor="label" data-cursor-text={ui.next}>

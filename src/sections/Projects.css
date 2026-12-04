@@ -13,11 +13,56 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
-  gap: 32px;
+  gap: 24px 32px;
+}
+
+.projects__head-main {
+  display: grid;
+  gap: 18px;
 }
 
 .projects__head .section-head {
   margin-bottom: 0;
+}
+
+.projects__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.projects__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  font-size: 13px;
+  color: var(--fg-muted);
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.projects__filter small {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.projects__filter:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.projects__filter.is-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
 }
 
 .projects__progress {
@@ -71,6 +116,10 @@
 
 .project-card {
   position: relative;
+}
+
+.project-card.is-hidden {
+  display: none;
 }
 
 .project-card__3d-btn {
@@ -141,6 +190,22 @@
 
 .project-card__open:hover .project-card__parallax {
   scale: 1.06;
+}
+
+.project-card__tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  padding: 6px 11px;
+  border: 1px solid rgb(243 241 234 / 0.16);
+  border-radius: 999px;
+  background: rgba(11, 11, 14, 0.72);
+  backdrop-filter: blur(10px);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  color: #f3f1ea;
 }
 
 .project-card__badge {
@@ -284,8 +349,18 @@
     height: 100vh;
     height: 100svh;
     justify-content: center;
-    padding-top: calc(var(--header-h) * 0.5);
+    gap: clamp(18px, 2.8vh, 38px);
+    padding-top: calc(var(--header-h) + 14px);
+    padding-bottom: clamp(14px, 2.2vh, 28px);
     overflow: hidden;
+  }
+
+  .projects__head-main {
+    gap: clamp(10px, 1.4vh, 16px);
+  }
+
+  .projects__head .section-head {
+    gap: clamp(8px, 1.2vh, 14px);
   }
 
   .projects__progress {
@@ -293,11 +368,15 @@
   }
 
   .projects__head .section-title {
-    font-size: clamp(2.6rem, 5vw, 4.8rem);
+    font-size: clamp(2.2rem, min(4.6vw, 6vh), 4.4rem);
+  }
+
+  .projects__head .section-intro {
+    font-size: clamp(0.9rem, min(1.05vw, 1.9vh), 1.05rem);
   }
 
   .projects__track {
-    --card-w: clamp(340px, min(38vw, 68vh), 620px);
+    --card-w: clamp(320px, min(36vw, 54vh), 580px);
     display: flex;
     width: max-content;
     gap: clamp(20px, 2.4vw, 40px);
